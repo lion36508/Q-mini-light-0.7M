@@ -349,3 +349,40 @@ def test_model_first_and_training_colab_use_the_saved_source_bundle() -> None:
     assert "git fetch" not in training_code
     assert "source_root=REPO_DIR" in training_code
     assert "--initial-model" in training_code
+
+def test_existing_legacy_v1_source_snapshot_remains_verifiable(tmp_path: Path) -> None:
+    from qmini_addsub.initialize import _sha256_json, _verify_source_snapshot
+
+    source_root = tmp_path / "source_code"
+    legacy_package = source_root / "qmini"
+    legacy_package.mkdir(parents=True)
+    legacy_file = legacy_package / "__init__.py"
+    legacy_file.write_text("# preserved legacy bundle content\\n", encoding="utf-8")
+    files = [{
+        "path": "qmini/__init__.py",
+        "size_bytes": legacy_file.stat().st_size,
+        "sha256": hashlib.sha256(legacy_file.read_bytes()).hexdigest(),
+    }]
+    payload = {
+        "format": "qmini-addsub-source-snapshot-v1",
+        "source_commit": "previous-model-bundle",
+        "files": files,
+    }
+    snapshot = {
+        **payload,
+        "file_count": len(files),
+        "python_file_count": 1,
+        "sha256": _sha256_json(payload),
+    }
+    manifest_path = source_root / "source_manifest.json"
+    manifest_path.write_text(
+        json.dumps(snapshot, ensure_ascii=False, indent=2, sort_keys=True) + "\\n",
+        encoding="utf-8",
+    )
+
+    verified = _verify_source_snapshot(
+        source_root, hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+    )
+    assert verified["format"] == "qmini-addsub-source-snapshot-v1"
+    assert verified["source_commit"] == "previous-model-bundle"
+
