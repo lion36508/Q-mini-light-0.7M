@@ -84,3 +84,10 @@ def test_ci_derives_active_notebook_syntax_checks_from_model_registry() -> None:
         manifest = json.loads((ROOT / manifest_path).read_text(encoding="utf-8"))
         for notebook in manifest["owned_colab_entrypoints"]:
             assert (ROOT / notebook).is_file()
+
+
+def test_legacy_master_cli_is_explicitly_scoped_to_legacy_model() -> None:
+    master = (ROOT / "QMINI_MASTER.py").read_text(encoding="utf-8")
+    assert "Legacy Q-Mini Light master entry point" in master
+    assert "qmini/ only" in master
+    assert "separate qmini-addsub-* commands" in master

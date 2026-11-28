@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Q-Mini project master entry point; model implementation remains in qmini/."""
+"""Legacy Q-Mini Light master entry point; dispatches only to qmini/."""
 from __future__ import annotations
 
 import os
@@ -15,7 +15,8 @@ def run(command: list[str]) -> int:
 
 
 def usage() -> None:
-    print("Q-MINI MASTER")
+    print("Q-MINI LIGHT LEGACY MASTER (qmini/ only)")
+    print("  Q-Mini Add/Sub uses the separate qmini-addsub-* commands.")
     print("  python QMINI_MASTER.py audit [--config configs/qmini_light_0.7m.json]")
     print("  python QMINI_MASTER.py verify")
     print("  python QMINI_MASTER.py kernel")
