@@ -15,11 +15,11 @@ The legacy inference path uses multiplication/dot products and convolution. It m
 ## Q-Mini Add/Sub
 
 Source: `qmini_addsub/`  
-Default reference configuration: 760,340 parameters, width 96, four blocks, two experts, 1,024 vocabulary and 512-token context.
+Compact Python reference profile: 760,340 parameters at vocabulary size 1,024, width 96 and hidden width 170. Active Colab 2M profile: `configs/qmini_addsub_2m.json` uses width 128, hidden width 448, four blocks, two experts and 512-token context. At the declared 1,024 vocabulary it has 1,985,684 parameters; the model-first byte tokenizer has 264 IDs, yielding 1,887,644 initialized parameters.
 
 It uses causal depthwise convolution, gated diagonal state-space memory, sparse Top-1 experts, RMSNorm and residual branches. Its training code is independent of the legacy package. Its five-symbol weight alphabet is `{-1.5, -0.5, 0, +0.5, +1.5}`; five symbols require at least three bits in fixed-width storage.
 
-The PyTorch training/reference path uses floating-point operations. The packed archive stores quantized weights plus float32 auxiliary tensors. The current integer reference primitives do not constitute a complete integer-only model graph.
+The active Add/Sub model-first and one-click Colab notebooks are `colab/QMini_AddSub_2M_Model_First.ipynb` and `colab/QMini_AddSub_2M_One_Click.ipynb`; `colab/QMini_AddSub_V1_From_Scratch.ipynb` is a separate experimental entry point. The PyTorch training/reference path uses floating-point operations. The packed archive stores quantized weights plus float32 auxiliary tensors. The current integer reference primitives do not constitute a complete integer-only model graph.
 
 Optional WaveBit-HSRA is an opt-in experimental mode inside Add/Sub, disabled by default. It does not create another model family and has no verified end-to-end speed or quality claim.
 

@@ -9,7 +9,7 @@ A small, text-only language-model research repository. It currently contains **t
 | Q-Mini Light Legacy | `qmini/` | 705,742-parameter reference profile; Q2-v2 weights; preserve its existing checkpoints and tokenizer |
 | Q-Mini Add/Sub | `qmini_addsub/` | Active Colab profile: 1,985,684 parameters at vocabulary size 1,024, with an enforced hard ceiling of 2,000,000; independent data/tokenizer/checkpoint format; real assistant quality remains unverified |
 
-These are separate code paths and must not share checkpoints, tokenizers, datasets or training outputs. They are still stored in one GitHub repository; the repository split is not yet complete.
+These are separate code paths within one GitHub repository by design. They must not share checkpoints, tokenizers, datasets, optimizer state, source bundles or training outputs. Their Python packages and Drive workspaces are independent. Configs, documentation, Colab notebooks and regression tests remain in model-prefixed paths under shared top-level directories for compatibility with existing notebooks and open PRs; the ownership map is documented in `docs/REPOSITORY_LAYOUT_AND_MODEL_BOUNDARIES.md`.
 
 ## Legacy Q-Mini Light
 
@@ -19,7 +19,7 @@ Legacy code, checkpoints and Drive data must be preserved during cleanup and mig
 
 ## Q-Mini Add/Sub
 
-The Add/Sub implementation is in `qmini_addsub/`. The active Colab profile is `configs/qmini_addsub_2m.json`: width 128, hidden width 448, four blocks, two Top-1 experts and a 512-token context. At vocabulary size 1,024 it has exactly 1,985,684 trainable parameters. The actual BPE vocabulary may be smaller, so the final count is recalculated after tokenizer construction. Config validation and model construction both reject a graph above 2,000,000 parameters. The model's five-symbol weight alphabet is `{-1.5, -0.5, 0, +0.5, +1.5}`, so fixed-width storage uses three bits per weight.
+The Add/Sub implementation is in `qmini_addsub/`. The active Colab profile is `configs/qmini_addsub_2m.json`: width 128, hidden width 448, four blocks, two Top-1 experts and a 512-token context. At vocabulary size 1,024 it has exactly 1,985,684 trainable parameters. The model-first Colab initializer uses a fixed 264-token byte-level tokenizer, so the initialized graph is 1,887,644 parameters. Parameter count is always recalculated against the saved tokenizer before training. Config validation and model construction both reject a graph above 2,000,000 parameters. The model's five-symbol weight alphabet is `{-1.5, -0.5, 0, +0.5, +1.5}`, so fixed-width storage uses three bits per weight.
 
 The training model uses PyTorch floating-point/autograd operations. The packed `.qma` archive is a verified weight container with float32 auxiliary tensors; it is **not** a complete integer-only inference engine. Optional WaveBit-HSRA is an experimental mode of this same Add/Sub model, disabled unless explicitly enabled. It is not a third model.
 
@@ -29,7 +29,9 @@ The Add/Sub data-preparation path uses hash-pinned Simple English Wikipedia text
 
 - `colab/QMini_English_CPU_One_Click_Resume.ipynb`: legacy Q-Mini Light training/resume.
 - `colab/QMini_Existing_Drive_Data_CPU_Chat.ipynb`: chat using an existing legacy checkpoint.
-- `colab/QMini_AddSub_V1_From_Scratch.ipynb`: independent Add/Sub experimental pipeline; data preparation, tokenizer build, training and evaluation switches are off by default.
+- `colab/QMini_AddSub_2M_Model_First.ipynb`: build and verify the complete, untrained 2M Add/Sub model bundle on CPU; no dataset download or training.
+- `colab/QMini_AddSub_2M_One_Click.ipynb`: resume-safe, CPU-only training from that exact Drive bundle, with independent pretraining/SFT/evaluation/export stages.
+- `colab/QMini_AddSub_V1_From_Scratch.ipynb`: separate experimental Add/Sub from-scratch route.
 
 See [Colab entry points](colab/README.md) and [Add/Sub implementation notes](qmini_addsub/README.md).
 

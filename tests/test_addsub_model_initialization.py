@@ -66,12 +66,33 @@ def test_model_first_initialization_creates_complete_untrained_bundle(tmp_path: 
     assert (source_root / "qmini_addsub" / "train.py").is_file()
     assert (source_root / "qmini_addsub" / "generate.py").is_file()
     assert (source_root / "qmini_addsub" / "runtime.py").is_file()
-    assert (source_root / "qmini" / "__init__.py").is_file()
+    # Add/Sub's Drive source bundle must be independently usable: never copy
+    # legacy model code, its training package, or legacy-only scripts/tests.
+    assert not (source_root / "qmini").exists()
+    assert not (source_root / "scripts" / "learning_proof.py").exists()
+    assert not (source_root / "scripts" / "benchmark.py").exists()
+    assert not (source_root / "tests" / "test_model.py").exists()
+    assert not (source_root / "tests" / "test_train.py").exists()
     assert (source_root / "scripts" / "prepare_qmini_addsub_data.py").is_file()
+    assert (source_root / "scripts" / "import_qmini_addsub_dataset.py").is_file()
+    assert (source_root / "scripts" / "train_qmini_addsub_tokenizer.py").is_file()
     assert (source_root / "configs" / "qmini_addsub_2m.json").is_file()
+    for notebook in (
+        "QMini_AddSub_2M_Model_First.ipynb",
+        "QMini_AddSub_2M_One_Click.ipynb",
+        "QMini_AddSub_V1_From_Scratch.ipynb",
+    ):
+        assert (source_root / "colab" / notebook).is_file()
+    assert not (source_root / "colab" / "QMini_English_CPU_One_Click_Resume.ipynb").exists()
     source_manifest = json.loads(
         (source_root / "source_manifest.json").read_text(encoding="utf-8")
     )
+    assert source_manifest["format"] == "qmini-addsub-source-snapshot-v2"
+    snapshot_paths = {entry["path"] for entry in source_manifest["files"]}
+    assert not any(path.startswith("qmini/") for path in snapshot_paths)
+    assert not any(path.startswith("docs/") for path in snapshot_paths)
+    assert not any(path.startswith("scripts/learning_proof") for path in snapshot_paths)
+    assert not any(path.startswith("tests/test_model") for path in snapshot_paths)
     assert source_manifest["python_file_count"] > 20
     assert result["source_verification"]["isolated_source_import"] is True
     assert result["source_verification"]["model_bundle_verified"] is True
@@ -335,3 +356,40 @@ def test_model_first_and_training_colab_use_the_saved_source_bundle() -> None:
     assert "git fetch" not in training_code
     assert "source_root=REPO_DIR" in training_code
     assert "--initial-model" in training_code
+
+def test_existing_legacy_v1_source_snapshot_remains_verifiable(tmp_path: Path) -> None:
+    from qmini_addsub.initialize import _sha256_json, _verify_source_snapshot
+
+    source_root = tmp_path / "source_code"
+    legacy_package = source_root / "qmini"
+    legacy_package.mkdir(parents=True)
+    legacy_file = legacy_package / "__init__.py"
+    legacy_file.write_text("# preserved legacy bundle content\\n", encoding="utf-8")
+    files = [{
+        "path": "qmini/__init__.py",
+        "size_bytes": legacy_file.stat().st_size,
+        "sha256": hashlib.sha256(legacy_file.read_bytes()).hexdigest(),
+    }]
+    payload = {
+        "format": "qmini-addsub-source-snapshot-v1",
+        "source_commit": "previous-model-bundle",
+        "files": files,
+    }
+    snapshot = {
+        **payload,
+        "file_count": len(files),
+        "python_file_count": 1,
+        "sha256": _sha256_json(payload),
+    }
+    manifest_path = source_root / "source_manifest.json"
+    manifest_path.write_text(
+        json.dumps(snapshot, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+
+    verified = _verify_source_snapshot(
+        source_root, hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+    )
+    assert verified["format"] == "qmini-addsub-source-snapshot-v1"
+    assert verified["source_commit"] == "previous-model-bundle"
+
