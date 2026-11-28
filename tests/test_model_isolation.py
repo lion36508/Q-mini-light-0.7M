@@ -74,3 +74,13 @@ def test_registry_paths_resolve_to_existing_model_owned_assets() -> None:
         assert (ROOT / manifest["source_package"]).is_dir()
         assert (ROOT / manifest["primary_config"]).is_file()
         assert all((ROOT / path).is_file() for path in manifest["owned_colab_entrypoints"])
+
+
+def test_ci_derives_active_notebook_syntax_checks_from_model_registry() -> None:
+    workflow = (ROOT / ".github/workflows/tests.yml").read_text(encoding="utf-8")
+    assert 'Path("models/legacy/model.json")' in workflow
+    assert 'Path("models/addsub/model.json")' in workflow
+    for manifest_path in ("models/legacy/model.json", "models/addsub/model.json"):
+        manifest = json.loads((ROOT / manifest_path).read_text(encoding="utf-8"))
+        for notebook in manifest["owned_colab_entrypoints"]:
+            assert (ROOT / notebook).is_file()

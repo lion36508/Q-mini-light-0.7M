@@ -61,11 +61,20 @@ jobs:
           paths = sorted(Path("colab").rglob("*.ipynb"))
           if not paths:
               raise SystemExit("No Colab notebooks found.")
+          model_manifests = (
+              Path("models/legacy/model.json"),
+              Path("models/addsub/model.json"),
+          )
           active_notebooks = {
-              Path("colab/QMini_AddSub_V1_From_Scratch.ipynb"),
-              Path("colab/QMini_English_CPU_One_Click_Resume.ipynb"),
-              Path("colab/QMini_Existing_Drive_Data_CPU_Chat.ipynb"),
+              Path(notebook)
+              for manifest_path in model_manifests
+              for notebook in json.loads(manifest_path.read_text(encoding="utf-8"))[
+                  "owned_colab_entrypoints"
+              ]
           }
+          missing_active = sorted(path.as_posix() for path in active_notebooks if not path.is_file())
+          if missing_active:
+              raise SystemExit(f"Model registry references missing active notebooks: {missing_active}")
           total = 0
           for path in paths:
               notebook = json.loads(path.read_text(encoding="utf-8"))
