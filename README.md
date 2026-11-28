@@ -9,7 +9,7 @@ A small, text-only language-model research repository. It currently contains **t
 | Q-Mini Light Legacy | `qmini/` | 705,742-parameter reference profile; Q2-v2 weights; preserve its existing checkpoints and tokenizer |
 | Q-Mini Add/Sub | `qmini_addsub/` | Active Colab profile: 1,985,684 parameters at vocabulary size 1,024, with an enforced hard ceiling of 2,000,000; independent data/tokenizer/checkpoint format; real assistant quality remains unverified |
 
-These are separate code paths and must not share checkpoints, tokenizers, datasets or training outputs. They are still stored in one GitHub repository; the repository split is not yet complete.
+These are separate code paths and must not share checkpoints, tokenizers, datasets or training outputs. They are tracked by the independent model manifests under `models/`; the public Python package names remain stable for compatibility.
 
 ## Model ownership and separation
 
@@ -33,7 +33,9 @@ The Add/Sub data-preparation path uses hash-pinned Simple English Wikipedia text
 
 - `colab/QMini_English_CPU_One_Click_Resume.ipynb`: legacy Q-Mini Light training/resume.
 - `colab/QMini_Existing_Drive_Data_CPU_Chat.ipynb`: chat using an existing legacy checkpoint.
-- `colab/QMini_AddSub_V1_From_Scratch.ipynb`: independent Add/Sub experimental pipeline; data preparation, tokenizer build, training and evaluation switches are off by default.
+- `colab/QMini_AddSub_2M_Model_First.ipynb`: creates the independent Add/Sub model bundle at step 0; no dataset download or training.
+- `colab/QMini_AddSub_2M_One_Click.ipynb`: separate Add/Sub English training/resume workflow.
+- `colab/QMini_AddSub_V1_From_Scratch.ipynb`: additional Add/Sub experimental pipeline; switches are off by default.
 
 See [Colab entry points](colab/README.md) and [Add/Sub implementation notes](qmini_addsub/README.md).
 
