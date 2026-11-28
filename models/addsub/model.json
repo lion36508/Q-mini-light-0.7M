@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "model_id": "qmini-addsub-v1",
+  "display_name": "Q-Mini Add/Sub",
+  "status": "experimental",
+  "source_package": "qmini_addsub",
+  "primary_config": "configs/qmini_addsub_2m.json",
+  "configured_parameter_count_at_vocab_1024": 1985684,
+  "initialized_parameter_count_at_vocab_264": 1887644,
+  "model_tokenizer_vocab_size": 264,
+  "context_length": 512,
+  "weight_symbols": [
+    -1.5,
+    -0.5,
+    0,
+    0.5,
+    1.5
+  ],
+  "fixed_width_weight_bits": 3,
+  "checkpoint_formats": [
+    "qmini-addsub-initial-model-v1",
+    "qmini-addsub-training-v5",
+    "qmini-addsub-sft-v7",
+    "qmini-addsub-sft-v6"
+  ],
+  "packed_weight_format": "qmini-addsub-packed-weights-v2",
+  "api_default_profile": {
+    "status": "compact-api-default-not-the-main-colab-profile",
+    "vocabulary_size": 1024,
+    "width": 96,
+    "hidden_width": 170,
+    "configured_parameter_count": 760340
+  },
+  "owned_colab_entrypoints": [
+    "colab/QMini_AddSub_2M_Model_First.ipynb",
+    "colab/QMini_AddSub_2M_One_Click.ipynb",
+    "colab/QMini_AddSub_V1_From_Scratch.ipynb"
+  ],
+  "artifact_isolation": {
+    "tokenizer": "Add/Sub-only; never share with legacy",
+    "datasets": "Add/Sub-only with independent provenance manifest",
+    "checkpoints": "Add/Sub-only; never load Q2-v2",
+    "optimizer_state": "Add/Sub-only",
+    "run_directories": "Add/Sub-only"
+  },
+  "required_runtime_boundary": "Add/Sub Drive source bundle includes qmini_addsub, Add/Sub scripts/tests and Add/Sub-only package metadata; it must not include qmini or the legacy CLI",
+  "forbidden_dependency": "qmini"
+}

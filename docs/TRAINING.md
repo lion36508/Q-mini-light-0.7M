@@ -14,9 +14,16 @@ Preserve the legacy checkpoint format and existing Drive artifacts. Review the n
 ## Q-Mini Add/Sub
 
 - Package: `qmini_addsub/`.
-- Supported Colab: `colab/QMini_AddSub_V1_From_Scratch.ipynb`.
+- Model-first bootstrap: `colab/QMini_AddSub_2M_Model_First.ipynb`.
+- One-click training/resume: `colab/QMini_AddSub_2M_One_Click.ipynb`.
+- Additional from-scratch experiment: `colab/QMini_AddSub_V1_From_Scratch.ipynb`.
+- Model ownership and parameter-profile registry: `models/addsub/model.json`.
+
+These notebooks are distinct lifecycle/workflow entry points for one Add/Sub implementation, not three model implementations. The explicit Colab profile and compact API default differ; follow the exact config and tokenizer hashes recorded in the run manifest.
 - Uses its own tokenizer, dataset manifest, pretraining/SFT directories and checkpoint formats.
-- Data preparation, tokenizer construction, pretraining, SFT and evaluation are disabled by default in the notebook.
+- The model-first notebook creates a step-zero model and source bundle without dataset preparation or training.
+- The one-click workflow uses the Add/Sub-owned Drive workspace `MyDrive/Q mini 2 light/trainability_addsub_2m_v1`; do not redirect it to legacy Q-Mini Light folders.
+- Data preparation and training stages remain opt-in; inspect source/license approvals and dataset manifests before enabling them.
 
 The optional pinned data path uses Simple English Wikipedia, filtered OASST1 and Dolly sources. Review each licence before enabling source downloads. A local user-provided dataset can be imported with explicit source/license declarations. The importer records hashes and split metadata but cannot independently prove the truth of the declarations.
 

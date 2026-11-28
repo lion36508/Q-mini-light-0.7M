@@ -15,11 +15,19 @@ The legacy inference path uses multiplication/dot products and convolution. It m
 ## Q-Mini Add/Sub
 
 Source: `qmini_addsub/`  
-Default reference configuration: 760,340 parameters, width 96, four blocks, two experts, 1,024 vocabulary and 512-token context.
+This is one implementation with multiple profiles, not multiple models:
+
+- Compact API default: 760,340 configured parameters at vocabulary 1,024 (width 96, hidden width 170, four blocks, two experts).
+- Explicit repository Colab profile: 1,985,684 configured parameters at vocabulary 1,024 (width 128, hidden width 448, four blocks, two experts).
+- Model-first Colab bootstrap: with the 264-token byte tokenizer, the explicit Colab profile materializes 1,887,644 parameters. The initialized count is recorded in the model manifest.
+
+Use the profile recorded in the run's config/manifest; do not treat these counts as interchangeable.
 
 It uses causal depthwise convolution, gated diagonal state-space memory, sparse Top-1 experts, RMSNorm and residual branches. Its training code is independent of the legacy package. Its five-symbol weight alphabet is `{-1.5, -0.5, 0, +0.5, +1.5}`; five symbols require at least three bits in fixed-width storage.
 
 The PyTorch training/reference path uses floating-point operations. The packed archive stores quantized weights plus float32 auxiliary tensors. The current integer reference primitives do not constitute a complete integer-only model graph.
+
+Current Colab lifecycle: `colab/QMini_AddSub_2M_Model_First.ipynb` creates the untrained model bundle without datasets/training; `colab/QMini_AddSub_2M_One_Click.ipynb` is the separate training pipeline; `colab/QMini_AddSub_V1_From_Scratch.ipynb` remains an additional experimental entry point. All three operate on the same Add/Sub implementation and must use its isolated Drive workspace.
 
 Optional WaveBit-HSRA is an opt-in experimental mode inside Add/Sub, disabled by default. It does not create another model family and has no verified end-to-end speed or quality claim.
 

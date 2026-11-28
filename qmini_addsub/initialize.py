@@ -61,9 +61,39 @@ def _sha256_json(value: dict[str, Any]) -> str:
 
 
 
-SOURCE_SNAPSHOT_FORMAT = "qmini-addsub-source-snapshot-v1"
-SOURCE_DIRECTORIES = ("qmini_addsub", "qmini", "scripts", "tests")
-SOURCE_ROOT_FILES = ("pyproject.toml", "README.md", "configs/qmini_addsub_2m.json")
+SOURCE_SNAPSHOT_FORMAT = "qmini-addsub-source-snapshot-v2"
+# This Drive bundle belongs only to Add/Sub. Never vendor legacy model source.
+SOURCE_DIRECTORIES = ("qmini_addsub",)
+SOURCE_AUXILIARY_FILES = (
+    "scripts/__init__.py",
+    "scripts/addsub_learning_proof.py",
+    "scripts/build_oxcore.sh",
+    "scripts/encode_qmini_addsub_streams.py",
+    "scripts/import_qmini_addsub_dataset.py",
+    "scripts/prepare_qmini_addsub_data.py",
+    "scripts/test_oxcore_sanitizers.sh",
+    "scripts/train_qmini_addsub_tokenizer.py",
+    "tests/conftest.py",
+    "tests/test_addsub_2m_profile.py",
+    "tests/test_addsub_conditioning.py",
+    "tests/test_addsub_curriculum.py",
+    "tests/test_addsub_generate.py",
+    "tests/test_addsub_internal_audit.py",
+    "tests/test_addsub_loss_free_bias.py",
+    "tests/test_addsub_model_initialization.py",
+    "tests/test_addsub_oasst_tree.py",
+    "tests/test_addsub_quantization_audit.py",
+    "tests/test_addsub_readiness.py",
+    "tests/test_addsub_streaming_safety.py",
+    "tests/test_addsub_tokenizer_audit.py",
+    "tests/test_addsub_v1.py",
+    "tests/test_addsub_workspace.py",
+    "tests/test_oxcore.py",
+    "tests/test_wavebit_export.py",
+    "tests/test_wavebit_hsra_integration.py",
+    "tests/native/oxcore_sanitizer.cpp",
+)
+SOURCE_ROOT_FILES = ("pyproject.toml", "configs/qmini_addsub_2m.json")
 SOURCE_EXTENSIONS = {
     ".py", ".cpp", ".cc", ".h", ".hpp", ".json", ".toml",
     ".md", ".txt", ".sh", ".yml", ".yaml", ".cmake",
@@ -86,6 +116,12 @@ def _source_snapshot_files(source_root: Path) -> list[Path]:
                 raise ValueError(f"Model source snapshot refuses symlinks: {candidate}")
             if candidate.is_file() and candidate.suffix.lower() in SOURCE_EXTENSIONS:
                 selected.add(candidate)
+    for file_name in SOURCE_AUXILIARY_FILES:
+        candidate = source_root / file_name
+        if candidate.is_symlink():
+            raise ValueError(f"Model source snapshot refuses symlinks: {candidate}")
+        if candidate.is_file():
+            selected.add(candidate)
     for file_name in SOURCE_ROOT_FILES:
         candidate = source_root / file_name
         if candidate.is_file() and not candidate.is_symlink():
@@ -97,9 +133,9 @@ def _source_snapshot_files(source_root: Path) -> list[Path]:
         source_root / "qmini_addsub" / "train.py",
         source_root / "qmini_addsub" / "generate.py",
         source_root / "qmini_addsub" / "sft.py",
-        source_root / "qmini" / "__init__.py",
         source_root / "pyproject.toml",
         source_root / "configs" / "qmini_addsub_2m.json",
+        source_root / "scripts" / "prepare_qmini_addsub_data.py",
         source_root / "tests" / "test_addsub_v1.py",
         source_root / "tests" / "test_addsub_model_initialization.py",
     }
@@ -126,7 +162,30 @@ def _write_source_snapshot(
         relative = source.relative_to(source_root)
         target = destination / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, target)
+        if relative.as_posix() == "pyproject.toml":
+            # Create an Add/Sub-only distribution inside the Drive source bundle.
+            package_text = source.read_text(encoding="utf-8")
+            replacements = (
+                ('name = "qmini"', 'name = "qmini-addsub"'),
+                ('readme = "README.md"', 'readme = "MODEL_PROJECT_README.md"'),
+                (
+                    'description = "Q-Mini Light legacy baseline and isolated Add/Sub v1 language-model prototype"',
+                    'description = "Isolated Q-Mini Add/Sub language-model source package"',
+                ),
+                ('qmini = "qmini.cli:main"\n', ""),
+                ('include = ["qmini*", "scripts*"]', 'include = ["qmini_addsub*", "scripts*"]'),
+                ('qmini = ["native_kernel.cpp"]\n', ""),
+            )
+            for old_text, new_text in replacements:
+                if old_text not in package_text:
+                    raise ValueError(
+                        "Cannot build isolated Add/Sub package metadata; "
+                        f"missing expected pyproject fragment: {old_text!r}"
+                    )
+                package_text = package_text.replace(old_text, new_text, 1)
+            target.write_text(package_text, encoding="utf-8")
+        else:
+            shutil.copy2(source, target)
         if target.suffix == ".py":
             ast.parse(target.read_text(encoding="utf-8"), filename=relative.as_posix())
             python_count += 1
@@ -155,9 +214,10 @@ reference generation, evaluation, quantization/export, and OxCore native bridge.
 - qmini_addsub/runtime.py and qmini_addsub/oxcore/ — separate additive/lookup runtime primitives and native CPU implementation.
 - qmini_addsub/quantization.py — five-symbol training fake quantization and packed weight codebooks.
 - qmini_addsub/evaluate.py, export.py and scripts/ — evaluation, export and data/token stream tooling.
-- qmini/ — shared package modules needed by this repository build.
 - configs/qmini_addsub_2m.json — source 2M profile template.
-- tests/ — repository regression and native safety tests, including Add/Sub training/streaming/quantization tests.
+- scripts/ — Add/Sub data, import and tokenizer tooling only.
+- tests/ — Add/Sub and OxCore regression/native safety tests only.
+- The legacy qmini package, CLI and tests are deliberately excluded.
 
 ## Run the source package
 
@@ -223,7 +283,11 @@ def _verify_source_snapshot(source_dir: Path, expected_sha256: str) -> dict[str,
     if sha256_file(manifest_path) != expected_sha256:
         raise ValueError("Self-contained source manifest SHA-256 mismatch.")
     snapshot = json.loads(manifest_path.read_text(encoding="utf-8"))
-    if snapshot.get("format") != SOURCE_SNAPSHOT_FORMAT:
+    supported_formats = {
+        "qmini-addsub-source-snapshot-v1",
+        SOURCE_SNAPSHOT_FORMAT,
+    }
+    if snapshot.get("format") not in supported_formats:
         raise ValueError("Unsupported self-contained source snapshot format.")
     files = snapshot.get("files")
     if not isinstance(files, list) or not files:
