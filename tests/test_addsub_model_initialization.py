@@ -22,6 +22,9 @@ from qmini_addsub.initialize import (
     load_initial_model_checkpoint,
     verify_model_bundle,
     verify_self_contained_model_source,
+    _sha256_json,
+    _verify_source_snapshot,
+    sha256_file,
 )
 from qmini_addsub.model import AddSubLanguageModel
 
@@ -38,6 +41,40 @@ def test_bootstrap_tokenizer_is_dataset_independent_and_round_trips_utf8() -> No
     sample = "English only: café, punctuation, and UTF-8 ✓"
     encoded = tokenizer.encode(sample, add_special_tokens=False)
     assert tokenizer.decode(encoded.ids, skip_special_tokens=False) == sample
+
+
+def test_v1_drive_source_snapshot_remains_verifiable(tmp_path: Path) -> None:
+    source_root = tmp_path / "legacy-source"
+    package = source_root / "qmini_addsub"
+    package.mkdir(parents=True)
+    source_file = package / "__init__.py"
+    source_file.write_text('"""Legacy Add/Sub source snapshot."""\n', encoding="utf-8")
+
+    files = [{
+        "path": "qmini_addsub/__init__.py",
+        "size_bytes": source_file.stat().st_size,
+        "sha256": sha256_file(source_file),
+    }]
+    digest_payload = {
+        "format": "qmini-addsub-source-snapshot-v1",
+        "source_commit": "legacy-drive-bundle",
+        "files": files,
+    }
+    snapshot = {
+        **digest_payload,
+        "file_count": len(files),
+        "python_file_count": 1,
+        "sha256": _sha256_json(digest_payload),
+    }
+    manifest_path = source_root / "source_manifest.json"
+    manifest_path.write_text(
+        json.dumps(snapshot, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+
+    verified = _verify_source_snapshot(source_root, sha256_file(manifest_path))
+    assert verified["format"] == "qmini-addsub-source-snapshot-v1"
+    assert verified["source_commit"] == "legacy-drive-bundle"
 
 
 def test_model_first_initialization_creates_complete_untrained_bundle(tmp_path: Path) -> None:
