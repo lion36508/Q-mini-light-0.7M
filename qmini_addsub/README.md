@@ -59,7 +59,7 @@ python scripts/prepare_qmini_addsub_data.py --accept-source-licenses
 
 A user-selected local corpus can be imported instead. The import manifest records source/license declarations and hashes; those declarations are not an independent legal or authorship audit. Train the tokenizer only after checking the train/validation/test split and provenance.
 
-The Colab notebook `colab/QMini_AddSub_V1_From_Scratch.ipynb` is the supported interactive entry point. All data and training stages are disabled by default.
+The active 2M Colab path is `colab/QMini_AddSub_2M_Model_First.ipynb` followed by `colab/QMini_AddSub_2M_One_Click.ipynb`. `colab/QMini_AddSub_V1_From_Scratch.ipynb` remains a separate experimental from-scratch route. Expensive data/training/evaluation/export actions are opt-in and must be explicitly enabled in the selected notebook.
 
 ## Checkpoints and generation
 
