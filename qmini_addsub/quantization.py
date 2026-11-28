@@ -66,7 +66,11 @@ def quantize_weight_ste(weight: torch.Tensor, scale: torch.Tensor | float | None
             raise ValueError("Scale must be one finite positive scalar.")
 
     effective = _quantize_normalized(weight / scale_tensor) * scale_tensor
-    return weight + (effective - weight).detach()
+    # Preserve the exact quantized forward bits. The alternative
+    # weight + (effective - weight).detach() is algebraically equivalent but
+    # can introduce float32 cancellation/rounding differences, which breaks
+    # byte-exact NumPy export -> PyTorch reconstruction parity.
+    return effective.detach() + (weight - weight.detach())
 
 def initialize_five_symbol_weight_(weight: torch.Tensor) -> torch.Tensor:
     """Dense Kaiming master weights for scaled five-symbol QAT."""
