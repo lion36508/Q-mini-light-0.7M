@@ -93,6 +93,13 @@ def test_one_click_colab_notebook_is_single_cell_and_syntax_valid():
     ]
     assert len(code_cells) == 1
     ast.parse(code_cells[0], filename=str(path))
+    # The Drive model-first initializer and this training notebook must use
+    # the same explicit 2M architecture profile. The smaller AddSubConfig
+    # Python defaults are not the Colab 2M profile.
+    assert "model_config.d_model != 128" in code_cells[0]
+    assert "model_config.d_hidden != 448" in code_cells[0]
+    assert "model_config.d_model != 96" not in code_cells[0]
+    assert "model_config.d_hidden != 170" not in code_cells[0]
     assert "drive.mount(\"/content/drive\")" in code_cells[0]
     assert "trainability_addsub_2m_v1" in code_cells[0]
     assert "PRETRAIN_STEPS = 20_000" in code_cells[0]

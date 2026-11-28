@@ -150,6 +150,23 @@ def test_scaled_five_symbol_quantizer_and_zero_master_gradient():
     assert torch.count_nonzero(quantize_weight_ste(layer.weight).detach())>0
 
 
+def test_scaled_five_symbol_ste_is_bit_exact_to_numpy_export_and_keeps_identity_gradient():
+    generator = torch.Generator().manual_seed(20261128)
+    values = torch.randn(37, 19, generator=generator, dtype=torch.float32)
+    values.requires_grad_(True)
+    scale = weight_scale(values)
+    codes = quantize_to_codes(
+        values.detach().numpy(), scale=float(scale.item())
+    )
+    expected = torch.from_numpy(codes_to_values(codes)) * scale
+
+    actual = quantize_weight_ste(values)
+    assert torch.equal(actual.detach(), expected)
+
+    actual.sum().backward()
+    assert torch.equal(values.grad, torch.ones_like(values))
+
+
 def test_five_symbol_packer_rejects_reserved_codes():
     with pytest.raises(ValueError, match="0..4"):
         pack_3bit_codes(np.asarray([7], dtype=np.uint8))
@@ -1595,6 +1612,8 @@ def test_packed_addsub_export_round_trip_reconstructs_complete_reference_model(t
     with pytest.raises(ValueError, match="Tokenizer fingerprint"):
         load_addsub_export(export_path, tokenizer_path=wrong_tokenizer)
     assert manifest["format"] == "qmini-addsub-packed-weights-v2"
+    assert manifest["per_tensor_scale"] is True
+    assert manifest["scale_multiplier"] == 1.0
     assert export_result["parameter_count"] == original.parameter_count()
     assert export_result["quantized_tensors"] > 0
     assert export_result["auxiliary_tensors"] > 0
