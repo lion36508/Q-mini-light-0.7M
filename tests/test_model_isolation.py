@@ -97,7 +97,7 @@ def test_legacy_drive_knowledge_index_excludes_addsub_workspace() -> None:
     notebook = json.loads(
         (ROOT / "colab/QMini_Existing_Drive_Data_CPU_Chat.ipynb").read_text(encoding="utf-8")
     )
-    source = "\\n".join(
+    source = "\n".join(
         cell.get("source", "") if isinstance(cell.get("source", ""), str)
         else "".join(cell.get("source", []))
         for cell in notebook["cells"]
@@ -105,4 +105,7 @@ def test_legacy_drive_knowledge_index_excludes_addsub_workspace() -> None:
     )
     assert 'ADD_SUB_DRIVE_ROOT = MYDRIVE / "Q mini 2 light"' in source
     assert "EXCLUDED_MODEL_ROOTS = (ADD_SUB_DRIVE_ROOT.resolve(),)" in source
-    assert "excluded in resolved.parents" in source
+    assert "is_excluded_model_path(resolved)" in source
+    assert "SELECT path FROM indexed_files" in source
+    assert "DELETE FROM chunks WHERE source=?" in source
+    assert "DELETE FROM indexed_files WHERE path=?" in source
