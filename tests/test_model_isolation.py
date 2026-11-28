@@ -91,3 +91,18 @@ def test_legacy_master_cli_is_explicitly_scoped_to_legacy_model() -> None:
     assert "Legacy Q-Mini Light master entry point" in master
     assert "qmini/ only" in master
     assert "separate qmini-addsub-* commands" in master
+
+
+def test_legacy_drive_knowledge_index_excludes_addsub_workspace() -> None:
+    notebook = json.loads(
+        (ROOT / "colab/QMini_Existing_Drive_Data_CPU_Chat.ipynb").read_text(encoding="utf-8")
+    )
+    source = "\\n".join(
+        cell.get("source", "") if isinstance(cell.get("source", ""), str)
+        else "".join(cell.get("source", []))
+        for cell in notebook["cells"]
+        if cell.get("cell_type") == "code"
+    )
+    assert 'ADD_SUB_DRIVE_ROOT = MYDRIVE / "Q mini 2 light"' in source
+    assert "EXCLUDED_MODEL_ROOTS = (ADD_SUB_DRIVE_ROOT.resolve(),)" in source
+    assert "excluded in resolved.parents" in source
