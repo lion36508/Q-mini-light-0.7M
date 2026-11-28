@@ -9,9 +9,9 @@ Maintain a small, text-only language-model research project with two independent
 | Implementation | Source | Configuration | Status |
 |---|---|---|---|
 | Q-Mini Light Legacy | `qmini/` | `configs/qmini_light_0.7m.json` | Preserved legacy baseline; keep its Q2-v2 checkpoints and tokenizer |
-| Q-Mini Add/Sub | `qmini_addsub/` | Add/Sub default config | Experimental independent training path; full integer-only inference is incomplete |
+| Q-Mini Add/Sub | `qmini_addsub/` | `configs/qmini_addsub_2m.json` for active Colab training; compact `AddSubConfig()` defaults are development/reference only | Independent 2M-capped Colab training path; active initializer uses a 264-token byte tokenizer (1,887,644 parameters); full integer-only inference is incomplete |
 
-The implementations must not share weights, tokenizers, optimizer state, datasets or training outputs. They remain in one GitHub repository at present; separate repository migration is a distinct task.
+The implementations must not share weights, tokenizers, optimizer state, datasets, source bundles or training outputs. Add/Sub Drive source snapshots must not contain the legacy `qmini/` package or legacy-only scripts/tests. They remain in one GitHub repository at present; separate repository migration is a distinct task.
 
 ## Architecture constraints
 
