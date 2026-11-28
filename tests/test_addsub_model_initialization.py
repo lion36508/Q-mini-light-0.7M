@@ -77,6 +77,13 @@ def test_model_first_initialization_creates_complete_untrained_bundle(tmp_path: 
     assert (source_root / "scripts" / "import_qmini_addsub_dataset.py").is_file()
     assert (source_root / "scripts" / "train_qmini_addsub_tokenizer.py").is_file()
     assert (source_root / "configs" / "qmini_addsub_2m.json").is_file()
+    for notebook in (
+        "QMini_AddSub_2M_Model_First.ipynb",
+        "QMini_AddSub_2M_One_Click.ipynb",
+        "QMini_AddSub_V1_From_Scratch.ipynb",
+    ):
+        assert (source_root / "colab" / notebook).is_file()
+    assert not (source_root / "colab" / "QMini_English_CPU_One_Click_Resume.ipynb").exists()
     source_manifest = json.loads(
         (source_root / "source_manifest.json").read_text(encoding="utf-8")
     )
