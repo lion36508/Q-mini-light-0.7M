@@ -9,7 +9,7 @@ A small, text-only language-model research repository. It currently contains **t
 | Q-Mini Light Legacy | `qmini/` | 705,742-parameter reference profile; Q2-v2 weights; preserve its existing checkpoints and tokenizer |
 | Q-Mini Add/Sub | `qmini_addsub/` | Active Colab profile: 1,985,684 parameters at vocabulary size 1,024, with an enforced hard ceiling of 2,000,000; independent data/tokenizer/checkpoint format; real assistant quality remains unverified |
 
-These are separate code paths and must not share checkpoints, tokenizers, datasets or training outputs. They are still stored in one GitHub repository; the repository split is not yet complete.
+These are separate code paths within one GitHub repository by design. They must not share checkpoints, tokenizers, datasets, optimizer state, source bundles or training outputs. Their Python packages and Drive workspaces are independent. Configs, documentation, Colab notebooks and regression tests remain in model-prefixed paths under shared top-level directories for compatibility with existing notebooks and open PRs; the ownership map is documented in `docs/REPOSITORY_LAYOUT_AND_MODEL_BOUNDARIES.md`.
 
 ## Legacy Q-Mini Light
 
