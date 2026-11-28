@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "model_id": "qmini-light-legacy",
+  "display_name": "Q-Mini Light Legacy",
+  "status": "preserved-baseline",
+  "source_package": "qmini",
+  "primary_config": "configs/qmini_light_0.7m.json",
+  "ci_only_config": "configs/qmini_smoke.json",
+  "configured_parameter_count": 705742,
+  "vocabulary_size": 4096,
+  "context_length": 512,
+  "matrix_weight_symbols": [
+    -1,
+    -0.5,
+    0.5,
+    1
+  ],
+  "checkpoint_format": "qmini-checkpoint-v2",
+  "packed_weight_format": "qmini-packed-v2",
+  "runtime_arithmetic": "mixed arithmetic including multiplication, dot products, convolution and gating",
+  "owned_colab_entrypoints": [
+    "colab/QMini_English_CPU_One_Click_Resume.ipynb",
+    "colab/QMini_Existing_Drive_Data_CPU_Chat.ipynb"
+  ],
+  "artifact_isolation": {
+    "tokenizer": "legacy-only; never share with Add/Sub",
+    "datasets": "legacy-only; never share with Add/Sub",
+    "checkpoints": "legacy-only; preserve existing Q2-v2 and Drive artifacts",
+    "optimizer_state": "legacy-only; never resume with Add/Sub",
+    "run_directories": "legacy-only"
+  },
+  "forbidden_dependency": "qmini_addsub"
+}

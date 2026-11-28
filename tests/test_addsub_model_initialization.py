@@ -66,8 +66,12 @@ def test_model_first_initialization_creates_complete_untrained_bundle(tmp_path: 
     assert (source_root / "qmini_addsub" / "train.py").is_file()
     assert (source_root / "qmini_addsub" / "generate.py").is_file()
     assert (source_root / "qmini_addsub" / "runtime.py").is_file()
-    assert (source_root / "qmini" / "__init__.py").is_file()
+    assert not (source_root / "qmini").exists()
     assert (source_root / "scripts" / "prepare_qmini_addsub_data.py").is_file()
+    isolated_pyproject = (source_root / "pyproject.toml").read_text(encoding="utf-8")
+    assert 'name = "qmini-addsub"' in isolated_pyproject
+    assert 'include = ["qmini_addsub*", "scripts*"]' in isolated_pyproject
+    assert 'qmini = "qmini.cli:main"' not in isolated_pyproject
     assert (source_root / "configs" / "qmini_addsub_2m.json").is_file()
     source_manifest = json.loads(
         (source_root / "source_manifest.json").read_text(encoding="utf-8")
@@ -80,7 +84,12 @@ def test_model_first_initialization_creates_complete_untrained_bundle(tmp_path: 
         (artifacts / "model_manifest.json").read_text(encoding="utf-8")
     )
     assert persisted_manifest["source_verification"]["isolated_source_import"] is True
-    assert len(list((source_root / "tests").glob("*.py"))) > 0
+    bundled_tests = {path.name for path in (source_root / "tests").glob("*.py")}
+    assert "test_addsub_v1.py" in bundled_tests
+    assert "test_addsub_model_initialization.py" in bundled_tests
+    assert "test_model.py" not in bundled_tests
+    assert all(name.startswith(("test_addsub_", "test_oxcore", "test_wavebit_")) or name == "conftest.py"
+               for name in bundled_tests)
 
     layout = json.loads(
         (artifacts / "parameter_layout.json").read_text(encoding="utf-8")

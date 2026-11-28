@@ -11,6 +11,10 @@ A small, text-only language-model research repository. It currently contains **t
 
 These are separate code paths and must not share checkpoints, tokenizers, datasets or training outputs. They are still stored in one GitHub repository; the repository split is not yet complete.
 
+## Model ownership and separation
+
+The authoritative two-model registry, artifact ownership rules and isolation requirements are maintained in [models/](models/README.md). The old and new Python packages remain independent; the Add/Sub Drive source bundle is built without the legacy qmini/ package.
+
 ## Legacy Q-Mini Light
 
 The Light profile is `configs/qmini_light_0.7m.json`. It uses causal depthwise convolution, gated diagonal state-space memory, sparse Top-1 experts and shared refinement. Its production Q2-v2 weight alphabet is `{-1.0, -0.5, +0.5, +1.0}` (four symbols, two bits per symbol). The inference path includes multiplication/dot-product operations; it is not Add/Sub-only.
