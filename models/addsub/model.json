@@ -19,7 +19,9 @@
   "fixed_width_weight_bits": 3,
   "checkpoint_formats": [
     "qmini-addsub-initial-model-v1",
-    "qmini-addsub-checkpoint-v1"
+    "qmini-addsub-training-v5",
+    "qmini-addsub-sft-v7",
+    "qmini-addsub-sft-v6"
   ],
   "packed_weight_format": "qmini-addsub-packed-weights-v2",
   "api_default_profile": {

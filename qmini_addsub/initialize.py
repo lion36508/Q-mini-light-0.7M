@@ -67,9 +67,11 @@ SOURCE_DIRECTORIES = ("qmini_addsub",)
 SOURCE_AUXILIARY_FILES = (
     "scripts/__init__.py",
     "scripts/addsub_learning_proof.py",
+    "scripts/build_oxcore.sh",
     "scripts/encode_qmini_addsub_streams.py",
     "scripts/import_qmini_addsub_dataset.py",
     "scripts/prepare_qmini_addsub_data.py",
+    "scripts/test_oxcore_sanitizers.sh",
     "scripts/train_qmini_addsub_tokenizer.py",
     "tests/conftest.py",
     "tests/test_addsub_2m_profile.py",
@@ -165,6 +167,7 @@ def _write_source_snapshot(
             package_text = source.read_text(encoding="utf-8")
             replacements = (
                 ('name = "qmini"', 'name = "qmini-addsub"'),
+                ('readme = "README.md"', 'readme = "MODEL_PROJECT_README.md"'),
                 (
                     'description = "Q-Mini Light legacy baseline and isolated Add/Sub v1 language-model prototype"',
                     'description = "Isolated Q-Mini Add/Sub language-model source package"',
@@ -280,7 +283,11 @@ def _verify_source_snapshot(source_dir: Path, expected_sha256: str) -> dict[str,
     if sha256_file(manifest_path) != expected_sha256:
         raise ValueError("Self-contained source manifest SHA-256 mismatch.")
     snapshot = json.loads(manifest_path.read_text(encoding="utf-8"))
-    if snapshot.get("format") != SOURCE_SNAPSHOT_FORMAT:
+    supported_formats = {
+        "qmini-addsub-source-snapshot-v1",
+        SOURCE_SNAPSHOT_FORMAT,
+    }
+    if snapshot.get("format") not in supported_formats:
         raise ValueError("Unsupported self-contained source snapshot format.")
     files = snapshot.get("files")
     if not isinstance(files, list) or not files:

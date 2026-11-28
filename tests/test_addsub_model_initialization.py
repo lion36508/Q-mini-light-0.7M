@@ -70,6 +70,7 @@ def test_model_first_initialization_creates_complete_untrained_bundle(tmp_path: 
     assert (source_root / "scripts" / "prepare_qmini_addsub_data.py").is_file()
     isolated_pyproject = (source_root / "pyproject.toml").read_text(encoding="utf-8")
     assert 'name = "qmini-addsub"' in isolated_pyproject
+    assert 'readme = "MODEL_PROJECT_README.md"' in isolated_pyproject
     assert 'include = ["qmini_addsub*", "scripts*"]' in isolated_pyproject
     assert 'qmini = "qmini.cli:main"' not in isolated_pyproject
     assert (source_root / "configs" / "qmini_addsub_2m.json").is_file()

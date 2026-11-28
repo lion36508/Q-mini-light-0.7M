@@ -64,6 +64,8 @@ def test_addsub_drive_source_snapshot_is_not_configured_to_vendor_legacy() -> No
     assert ast.literal_eval(assignment.value) == ("qmini_addsub",)
     assert 'source_root / "qmini" / "__init__.py"' not in source
     assert 'include = ["qmini_addsub*", "scripts*"]' in source
+    assert '"qmini-addsub-source-snapshot-v1"' in source
+    assert "MODEL_PROJECT_README.md" in source
 
 
 def test_registry_paths_resolve_to_existing_model_owned_assets() -> None:
