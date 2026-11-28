@@ -13,12 +13,13 @@ These notebooks work with the legacy checkpoint/data lineage only. Preserve exis
 
 ## Q-Mini Add/Sub
 
-- From-scratch experimental pipeline: [Q-Mini Add/Sub](QMini_AddSub_V1_From_Scratch.ipynb)
-- One-cell Drive training: [Q-Mini Add/Sub 2M — One Click](QMini_AddSub_2M_One_Click.ipynb)
+- Model-first initializer (CPU; no dataset/training): [Q-Mini Add/Sub 2M — Model First](QMini_AddSub_2M_Model_First.ipynb)
+- One-cell Drive training from that exact saved bundle: [Q-Mini Add/Sub 2M — One Click](QMini_AddSub_2M_One_Click.ipynb)
+- Separate experimental from-scratch pipeline: [Q-Mini Add/Sub](QMini_AddSub_V1_From_Scratch.ipynb)
 - Package: `qmini_addsub/`
 - Separate tokenizer, dataset manifest, pretraining/SFT checkpoints and evaluation.
 
-Data preparation, tokenizer building, pretraining, SFT and evaluation are disabled by default. Review the selected source licence and data manifest before enabling them.
+The 2M route builds the model first with a fixed 264-ID byte-level tokenizer, then trains from a separate versioned Drive workspace. The model-first cell does not download datasets or train. The training notebook requires explicit data/source approval and stage controls. Review the selected source licence and data manifest before enabling downloads or training.
 
 ## Archive
 
