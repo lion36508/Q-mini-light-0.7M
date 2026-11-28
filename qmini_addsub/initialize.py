@@ -61,9 +61,40 @@ def _sha256_json(value: dict[str, Any]) -> str:
 
 
 
-SOURCE_SNAPSHOT_FORMAT = "qmini-addsub-source-snapshot-v1"
-SOURCE_DIRECTORIES = ("qmini_addsub", "qmini", "scripts", "tests")
-SOURCE_ROOT_FILES = ("pyproject.toml", "README.md", "configs/qmini_addsub_2m.json")
+SOURCE_SNAPSHOT_FORMAT = "qmini-addsub-source-snapshot-v2"
+SUPPORTED_SOURCE_SNAPSHOT_FORMATS = {
+    "qmini-addsub-source-snapshot-v1",
+    SOURCE_SNAPSHOT_FORMAT,
+}
+SOURCE_DIRECTORIES = ("qmini_addsub",)
+SOURCE_FILES = (
+    "configs/qmini_addsub_2m.json",
+    "scripts/__init__.py",
+    "scripts/build_oxcore.sh",
+    "scripts/encode_qmini_addsub_streams.py",
+    "scripts/import_qmini_addsub_dataset.py",
+    "scripts/prepare_qmini_addsub_data.py",
+    "scripts/test_oxcore_sanitizers.sh",
+    "scripts/train_qmini_addsub_tokenizer.py",
+    "tests/native/oxcore_sanitizer.cpp",
+    "tests/test_addsub_2m_profile.py",
+    "tests/test_addsub_conditioning.py",
+    "tests/test_addsub_curriculum.py",
+    "tests/test_addsub_generate.py",
+    "tests/test_addsub_internal_audit.py",
+    "tests/test_addsub_loss_free_bias.py",
+    "tests/test_addsub_model_initialization.py",
+    "tests/test_addsub_oasst_tree.py",
+    "tests/test_addsub_quantization_audit.py",
+    "tests/test_addsub_readiness.py",
+    "tests/test_addsub_streaming_safety.py",
+    "tests/test_addsub_tokenizer_audit.py",
+    "tests/test_addsub_v1.py",
+    "tests/test_addsub_workspace.py",
+    "tests/test_oxcore.py",
+    "tests/test_wavebit_export.py",
+    "tests/test_wavebit_hsra_integration.py",
+)
 SOURCE_EXTENSIONS = {
     ".py", ".cpp", ".cc", ".h", ".hpp", ".json", ".toml",
     ".md", ".txt", ".sh", ".yml", ".yaml", ".cmake",
@@ -71,7 +102,7 @@ SOURCE_EXTENSIONS = {
 
 
 def _source_snapshot_files(source_root: Path) -> list[Path]:
-    """Collect the model, native bridge, training and data-pipeline source files."""
+    """Collect only Add/Sub code, tooling and Add/Sub-specific regression tests."""
     if source_root.is_symlink() or not source_root.is_dir():
         raise ValueError(f"Model source root is not a safe directory: {source_root}")
     selected: set[Path] = set()
@@ -79,17 +110,22 @@ def _source_snapshot_files(source_root: Path) -> list[Path]:
         directory = source_root / directory_name
         if not directory.is_dir() or directory.is_symlink():
             raise FileNotFoundError(
-                f"Self-contained model source directory is missing or unsafe: {directory}"
+                f"Self-contained Add/Sub source directory is missing or unsafe: {directory}"
             )
         for candidate in directory.rglob("*"):
             if candidate.is_symlink():
-                raise ValueError(f"Model source snapshot refuses symlinks: {candidate}")
+                raise ValueError(f"Add/Sub source snapshot refuses symlinks: {candidate}")
             if candidate.is_file() and candidate.suffix.lower() in SOURCE_EXTENSIONS:
                 selected.add(candidate)
-    for file_name in SOURCE_ROOT_FILES:
-        candidate = source_root / file_name
-        if candidate.is_file() and not candidate.is_symlink():
-            selected.add(candidate)
+
+    for relative_name in SOURCE_FILES:
+        candidate = source_root / relative_name
+        if candidate.is_symlink() or not candidate.is_file():
+            raise FileNotFoundError(
+                f"Required Add/Sub source file is missing or unsafe: {candidate}"
+            )
+        selected.add(candidate)
+
     required = {
         source_root / "qmini_addsub" / "__init__.py",
         source_root / "qmini_addsub" / "model.py",
@@ -97,16 +133,19 @@ def _source_snapshot_files(source_root: Path) -> list[Path]:
         source_root / "qmini_addsub" / "train.py",
         source_root / "qmini_addsub" / "generate.py",
         source_root / "qmini_addsub" / "sft.py",
-        source_root / "qmini" / "__init__.py",
-        source_root / "pyproject.toml",
         source_root / "configs" / "qmini_addsub_2m.json",
+        source_root / "scripts" / "prepare_qmini_addsub_data.py",
+        source_root / "scripts" / "import_qmini_addsub_dataset.py",
+        source_root / "scripts" / "train_qmini_addsub_tokenizer.py",
         source_root / "tests" / "test_addsub_v1.py",
         source_root / "tests" / "test_addsub_model_initialization.py",
     }
-    missing = sorted(str(path.relative_to(source_root)) for path in required if path not in selected)
+    missing = sorted(
+        str(path.relative_to(source_root)) for path in required if path not in selected
+    )
     if missing:
         raise FileNotFoundError(
-            "Self-contained model source is missing required project files: "
+            "Self-contained Add/Sub source is missing required files: "
             + ", ".join(missing)
         )
     return sorted(selected, key=lambda item: item.relative_to(source_root).as_posix())
@@ -155,9 +194,8 @@ reference generation, evaluation, quantization/export, and OxCore native bridge.
 - qmini_addsub/runtime.py and qmini_addsub/oxcore/ — separate additive/lookup runtime primitives and native CPU implementation.
 - qmini_addsub/quantization.py — five-symbol training fake quantization and packed weight codebooks.
 - qmini_addsub/evaluate.py, export.py and scripts/ — evaluation, export and data/token stream tooling.
-- qmini/ — shared package modules needed by this repository build.
-- configs/qmini_addsub_2m.json — source 2M profile template.
-- tests/ — repository regression and native safety tests, including Add/Sub training/streaming/quantization tests.
+- configs/qmini_addsub_2m.json — Add/Sub-only source profile template.
+- tests/ — only Add/Sub training, tokenizer, quantization, workspace and native-safety regression tests. Legacy Q-Mini source and tests are deliberately excluded.
 
 ## Run the source package
 
@@ -223,7 +261,7 @@ def _verify_source_snapshot(source_dir: Path, expected_sha256: str) -> dict[str,
     if sha256_file(manifest_path) != expected_sha256:
         raise ValueError("Self-contained source manifest SHA-256 mismatch.")
     snapshot = json.loads(manifest_path.read_text(encoding="utf-8"))
-    if snapshot.get("format") != SOURCE_SNAPSHOT_FORMAT:
+    if snapshot.get("format") not in SUPPORTED_SOURCE_SNAPSHOT_FORMATS:
         raise ValueError("Unsupported self-contained source snapshot format.")
     files = snapshot.get("files")
     if not isinstance(files, list) or not files:
