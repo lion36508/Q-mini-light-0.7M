@@ -383,7 +383,7 @@ def test_existing_legacy_v1_source_snapshot_remains_verifiable(tmp_path: Path) -
     }
     manifest_path = source_root / "source_manifest.json"
     manifest_path.write_text(
-        json.dumps(snapshot, ensure_ascii=False, indent=2, sort_keys=True) + "\\n",
+        json.dumps(snapshot, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
 
