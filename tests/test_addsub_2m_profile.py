@@ -13,7 +13,7 @@ from qmini_addsub.preflight import run_training_preflight
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_parameter_estimator_matches_legacy_compact_graph():
+def test_parameter_estimator_matches_compact_reference_profile():
     config = AddSubConfig()
     model = AddSubLanguageModel(config, seed=7)
     assert config.estimated_parameter_count() == 760_340
@@ -105,3 +105,12 @@ def test_one_click_colab_notebook_is_single_cell_and_syntax_valid():
     assert 'import qmini_addsub' in code_cells[0]
     assert 'package_origin' in code_cells[0]
     assert 'REPO_DIR not in package_origin.parents' in code_cells[0]
+
+
+def test_addsub_readme_distinguishes_compact_and_active_colab_profiles():
+    readme = (ROOT / "qmini_addsub" / "README.md").read_text(encoding="utf-8")
+    assert "Compact reference profile (Python defaults)" in readme
+    assert "Active Colab 2M training profile" in readme
+    assert "760,340 parameters" in readme
+    assert "1,887,644 parameters" in readme
+    assert "not a third model" in readme
