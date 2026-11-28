@@ -68,6 +68,9 @@ SUPPORTED_SOURCE_SNAPSHOT_FORMATS = {
 }
 SOURCE_DIRECTORIES = ("qmini_addsub",)
 SOURCE_FILES = (
+    "colab/QMini_AddSub_2M_Model_First.ipynb",
+    "colab/QMini_AddSub_2M_One_Click.ipynb",
+    "colab/QMini_AddSub_V1_From_Scratch.ipynb",
     "configs/qmini_addsub_2m.json",
     "scripts/__init__.py",
     "scripts/build_oxcore.sh",
@@ -195,7 +198,8 @@ reference generation, evaluation, quantization/export, and OxCore native bridge.
 - qmini_addsub/quantization.py — five-symbol training fake quantization and packed weight codebooks.
 - qmini_addsub/evaluate.py, export.py and scripts/ — evaluation, export and data/token stream tooling.
 - configs/qmini_addsub_2m.json — Add/Sub-only source profile template.
-- tests/ — only Add/Sub training, tokenizer, quantization, workspace and native-safety regression tests. Legacy Q-Mini source and tests are deliberately excluded.
+- colab/ — the three Add/Sub-only model-first, training and from-scratch entry notebooks.
+- tests/ — only Add/Sub training, tokenizer, quantization, workspace and native-safety regression tests. Legacy Q-Mini source, notebooks and tests are deliberately excluded.
 
 ## Run the source package
 
