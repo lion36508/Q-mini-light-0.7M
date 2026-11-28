@@ -66,12 +66,26 @@ def test_model_first_initialization_creates_complete_untrained_bundle(tmp_path: 
     assert (source_root / "qmini_addsub" / "train.py").is_file()
     assert (source_root / "qmini_addsub" / "generate.py").is_file()
     assert (source_root / "qmini_addsub" / "runtime.py").is_file()
-    assert (source_root / "qmini" / "__init__.py").is_file()
+    # Add/Sub's Drive source bundle must be independently usable: never copy
+    # legacy model code, its training package, or legacy-only scripts/tests.
+    assert not (source_root / "qmini").exists()
+    assert not (source_root / "scripts" / "learning_proof.py").exists()
+    assert not (source_root / "scripts" / "benchmark.py").exists()
+    assert not (source_root / "tests" / "test_model.py").exists()
+    assert not (source_root / "tests" / "test_train.py").exists()
     assert (source_root / "scripts" / "prepare_qmini_addsub_data.py").is_file()
+    assert (source_root / "scripts" / "import_qmini_addsub_dataset.py").is_file()
+    assert (source_root / "scripts" / "train_qmini_addsub_tokenizer.py").is_file()
     assert (source_root / "configs" / "qmini_addsub_2m.json").is_file()
     source_manifest = json.loads(
         (source_root / "source_manifest.json").read_text(encoding="utf-8")
     )
+    assert source_manifest["format"] == "qmini-addsub-source-snapshot-v2"
+    snapshot_paths = {entry["path"] for entry in source_manifest["files"]}
+    assert not any(path.startswith("qmini/") for path in snapshot_paths)
+    assert not any(path.startswith("docs/") for path in snapshot_paths)
+    assert not any(path.startswith("scripts/learning_proof") for path in snapshot_paths)
+    assert not any(path.startswith("tests/test_model") for path in snapshot_paths)
     assert source_manifest["python_file_count"] > 20
     assert result["source_verification"]["isolated_source_import"] is True
     assert result["source_verification"]["model_bundle_verified"] is True
