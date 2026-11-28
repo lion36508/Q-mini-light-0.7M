@@ -14,9 +14,11 @@ Preserve the legacy checkpoint format and existing Drive artifacts. Review the n
 ## Q-Mini Add/Sub
 
 - Package: `qmini_addsub/`.
-- Supported Colab: `colab/QMini_AddSub_V1_From_Scratch.ipynb`.
-- Uses its own tokenizer, dataset manifest, pretraining/SFT directories and checkpoint formats.
-- Data preparation, tokenizer construction, pretraining, SFT and evaluation are disabled by default in the notebook.
+- Active 2M model-first Colab: `colab/QMini_AddSub_2M_Model_First.ipynb` (CPU; initializes a complete step-zero model without dataset downloads or training).
+- Active 2M training/resume Colab: `colab/QMini_AddSub_2M_One_Click.ipynb` (uses the exact verified Drive source/model bundle created by model-first).
+- Separate experimental entry point: `colab/QMini_AddSub_V1_From_Scratch.ipynb`.
+- Uses its own 264-ID byte tokenizer, dataset manifest, pretraining/SFT directories, checkpoint formats and versioned Drive workspace; it must not import or copy the legacy model package.
+- Data preparation and training stages require explicit opt-in and source-license approval.
 
 The optional pinned data path uses Simple English Wikipedia, filtered OASST1 and Dolly sources. Review each licence before enabling source downloads. A local user-provided dataset can be imported with explicit source/license declarations. The importer records hashes and split metadata but cannot independently prove the truth of the declarations.
 
