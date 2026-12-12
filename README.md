@@ -1,5 +1,8 @@
 # Q-Mini Light 0.7M
 
+> **🤗 Model (Hugging Face):** https://huggingface.co/bikashkalita0rrr/Q-mini-v1-2m — the Add/Sub 2M model from this repository, packed `.qma` weights, Apache License 2.0, with verification documents and honest limitations in the model card.
+> **All models:** https://huggingface.co/bikashkalita0rrr
+
 A small, text-only language-model research repository. It currently contains **two model implementations**, not a family of trained 5M/150M/853M/5B models.
 
 ## Models in this repository
@@ -51,9 +54,3 @@ pytest -q
 CI also compiles the native C++ projection primitive and cross-compiles its AArch64 implementation. Cross-compilation is not a real-device benchmark.
 
 
-## Published model (Hugging Face)
-
-The Add/Sub 2M model from this repository is published on Hugging Face:
-
-- **Model:** https://huggingface.co/bikashkalita0rrr/Q-mini-v1-2m — packed `.qma` weights, Apache License 2.0, with verification documents and honest limitations stated in the model card.
-- **All models:** https://huggingface.co/bikashkalita0rrr
