@@ -50,3 +50,10 @@ pytest -q
 
 CI also compiles the native C++ projection primitive and cross-compiles its AArch64 implementation. Cross-compilation is not a real-device benchmark.
 
+
+## Published model (Hugging Face)
+
+The Add/Sub 2M model from this repository is published on Hugging Face:
+
+- **Model:** https://huggingface.co/bikashkalita0rrr/Q-mini-v1-2m — packed `.qma` weights, Apache License 2.0, with verification documents and honest limitations stated in the model card.
+- **All models:** https://huggingface.co/bikashkalita0rrr
